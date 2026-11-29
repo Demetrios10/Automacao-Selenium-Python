@@ -9,6 +9,9 @@ on:
         description: Executar os 11 cenários no site externo
         type: boolean
         default: false
+  schedule:
+    # Todo dia às 06:35 (horário de Brasília) = 09:35 UTC.
+    - cron: '35 9 * * *'
 permissions:
   contents: read
 jobs:
@@ -29,7 +32,8 @@ jobs:
           name: selenium-unitarios
           path: evidencias/execucoes/
   navegador:
-    if: github.event_name == 'workflow_dispatch' && inputs.run_e2e
+    # Roda no agendamento diário ou no disparo manual com run_e2e marcado.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_e2e)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
