@@ -2,6 +2,8 @@
 
 from unittest.mock import Mock
 
+from selenium.common.exceptions import ElementClickInterceptedException
+
 from core.test_case import EvidenceTestCase
 from pages.register_page import RegisterPage
 
@@ -49,6 +51,15 @@ class TestRegisterPage(EvidenceTestCase):
         self.assertIn("scrollIntoView", self.browser.execute_script.call_args.args[0])
         self.assertIs(self.browser.execute_script.call_args.args[1], campo)
         campo.click.assert_called_once()
+
+    def test_clique_interceptado_por_anuncio_usa_javascript(self):
+        campo = Mock()
+        campo.is_selected.return_value = False
+        campo.click.side_effect = ElementClickInterceptedException("anúncio por cima")
+        self.browser.find_element.return_value = campo
+        self.page.definir_hobby("filmes")
+        ultima_chamada = self.browser.execute_script.call_args
+        self.assertEqual(ultima_chamada.args, ("arguments[0].click();", campo))
 
     def test_nao_desmarca_hobby_ja_marcado(self):
         campo = self.browser.find_element.return_value

@@ -1,5 +1,6 @@
 """Page Object do formulário Automation Demo Site."""
 
+from selenium.common.exceptions import ElementClickInterceptedException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
@@ -76,15 +77,27 @@ class RegisterPage:
     def definir_hobby(self, nome, marcado=True):
         campo = self.hobby(nome)
         if campo.is_selected() != marcado:
-            # Posiciona o controle fora de sobreposições flutuantes quando possível.
-            self.browser.execute_script(
-                "arguments[0].scrollIntoView({block: 'start', inline: 'nearest'});",
-                campo,
-            )
-            campo.click()
+            self._clicar_sem_sobreposicao(campo)
         return self
 
     def atualizar(self):
-        self.wait.until(EC.element_to_be_clickable((By.ID, "Button1"))).click()
+        botao = self.wait.until(EC.element_to_be_clickable((By.ID, "Button1")))
+        self._clicar_sem_sobreposicao(botao)
         self.wait.until(lambda _: self.valor("nome") == "")
         return self
+
+    def _clicar_sem_sobreposicao(self, elemento):
+        """Clica no elemento mesmo com anúncios flutuantes do site por cima.
+
+        Primeiro rola o elemento para o topo da tela, longe dos banners. Se
+        um anúncio ainda interceptar o clique, dispara o clique via JavaScript
+        direto no elemento, que executa o mesmo handler da página.
+        """
+        self.browser.execute_script(
+            "arguments[0].scrollIntoView({block: 'start', inline: 'nearest'});",
+            elemento,
+        )
+        try:
+            elemento.click()
+        except ElementClickInterceptedException:
+            self.browser.execute_script("arguments[0].click();", elemento)
