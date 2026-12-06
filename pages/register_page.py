@@ -1,11 +1,13 @@
 """Page Object do formulário Automation Demo Site."""
 
+from selenium.common.exceptions import ElementClickInterceptedException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as ec
 from selenium.webdriver.support.ui import WebDriverWait
 
 ROLAR_ATE_O_TOPO = "arguments[0].scrollIntoView({block: 'start', inline: 'nearest'});"
+CLICAR_VIA_JS = "arguments[0].click();"
 
 
 class RegisterPage:
@@ -65,13 +67,12 @@ class RegisterPage:
     def definir_hobby(self, nome: str, marcado: bool = True) -> "RegisterPage":
         campo = self.hobby(nome)
         if campo.is_selected() != marcado:
-            # Posiciona o controle fora de sobreposições flutuantes quando possível.
-            self.browser.execute_script(ROLAR_ATE_O_TOPO, campo)
-            campo.click()
+            self._clicar_sem_sobreposicao(campo)
         return self
 
     def atualizar(self) -> "RegisterPage":
-        self.wait.until(ec.element_to_be_clickable(self.BOTAO_ATUALIZAR)).click()
+        botao = self.wait.until(ec.element_to_be_clickable(self.BOTAO_ATUALIZAR))
+        self._clicar_sem_sobreposicao(botao)
         self.wait.until(lambda _: self.valor("nome") == "")
         return self
 
@@ -82,6 +83,19 @@ class RegisterPage:
         sem_valor = sorted(nome for nome, valor in dados.items() if valor is None)
         if sem_valor:
             raise ValueError(f"Campos com valor None: {sem_valor}")
+
+    def _clicar_sem_sobreposicao(self, elemento) -> None:
+        """Clica no elemento mesmo com anúncios flutuantes do site por cima.
+
+        Primeiro rola o elemento para o topo da tela, longe dos banners. Se
+        um anúncio ainda interceptar o clique, dispara o clique via JavaScript
+        direto no elemento, que executa o mesmo handler da página.
+        """
+        self.browser.execute_script(ROLAR_ATE_O_TOPO, elemento)
+        try:
+            elemento.click()
+        except ElementClickInterceptedException:
+            self.browser.execute_script(CLICAR_VIA_JS, elemento)
 
     @staticmethod
     def _digitar(campo, valor: str) -> None:
