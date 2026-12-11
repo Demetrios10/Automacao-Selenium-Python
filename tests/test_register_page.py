@@ -33,6 +33,7 @@ class TestRegisterPage(EvidenceTestCase):
 
     def test_preenchimento_limpa_campo_e_dispara_blur_com_tab(self):
         nome, email = Mock(), Mock()
+        nome.is_displayed.return_value = email.is_displayed.return_value = True
         self.browser.find_element.side_effect = [nome, email]
 
         retorno = self.page.preencher(nome="Pessoa", email="qa@example.com")
@@ -49,6 +50,8 @@ class TestRegisterPage(EvidenceTestCase):
 
     def test_refresh_espera_campo_substituido_e_vazio_sem_espera_aninhada(self):
         botao, campo_antigo, campo_novo = Mock(), Mock(), Mock()
+        botao.is_displayed.return_value = botao.is_enabled.return_value = True
+        campo_antigo.is_displayed.return_value = campo_novo.is_displayed.return_value = True
         campo_antigo.get_property.side_effect = StaleElementReferenceException()
         campo_novo.get_property.side_effect = ["Pessoa", ""]
         self.browser.find_element.side_effect = [botao, campo_antigo, campo_novo, campo_novo]
