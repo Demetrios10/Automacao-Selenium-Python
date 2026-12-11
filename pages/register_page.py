@@ -1,6 +1,9 @@
 """Page Object do formulário Automation Demo Site."""
 
-from selenium.common.exceptions import ElementClickInterceptedException
+from selenium.common.exceptions import (
+    ElementClickInterceptedException,
+    StaleElementReferenceException,
+)
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
@@ -18,6 +21,7 @@ class RegisterPage:
         "senha": (By.ID, "firstpassword"),
         "confirmacao": (By.ID, "secondpassword"),
     }
+    BOTAO_REFRESH = (By.ID, "Button1")
     GENEROS = {"masculino": "Male", "feminino": "FeMale"}
     HOBBIES = {"cricket": "checkbox1", "filmes": "checkbox2", "hockey": "checkbox3"}
 
@@ -27,7 +31,7 @@ class RegisterPage:
 
     def abrir(self):
         self.browser.get(self.URL)
-        self.wait.until(EC.visibility_of_element_located(self.CAMPOS["nome"]))
+        self.campo("nome")
         return self
 
     def campo(self, nome):
@@ -46,11 +50,14 @@ class RegisterPage:
             raise ValueError(f"Campos com valor None: {campos_sem_valor}")
 
         for nome, valor in dados.items():
-            campo = self.campo(nome)
-            campo.clear()
-            campo.send_keys(valor)
-            campo.send_keys(Keys.TAB)
+            self._preencher_campo(nome, valor)
         return self
+
+    def _preencher_campo(self, nome, valor):
+        campo = self.campo(nome)
+        campo.clear()
+        campo.send_keys(valor)
+        campo.send_keys(Keys.TAB)
 
     def valor(self, nome):
         return self.campo(nome).get_property("value")
@@ -81,10 +88,19 @@ class RegisterPage:
         return self
 
     def atualizar(self):
-        botao = self.wait.until(EC.element_to_be_clickable((By.ID, "Button1")))
+        botao = self.wait.until(EC.element_to_be_clickable(self.BOTAO_REFRESH))
         self._clicar_sem_sobreposicao(botao)
-        self.wait.until(lambda _: self.valor("nome") == "")
+        self.wait.until(self._nome_visivel_e_vazio)
         return self
+
+    def _nome_visivel_e_vazio(self, browser):
+        """Consulta a página uma vez por tentativa, sem iniciar outra espera."""
+        try:
+            campo = browser.find_element(*self.CAMPOS["nome"])
+            return campo.is_displayed() and campo.get_property("value") == ""
+        except StaleElementReferenceException:
+            # O refresh pode substituir o elemento entre a busca e a leitura.
+            return False
 
     def _clicar_sem_sobreposicao(self, elemento):
         """Clica no elemento mesmo com anúncios flutuantes do site por cima.
