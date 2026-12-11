@@ -1,8 +1,12 @@
 """Testes unitários do contrato do Page Object, sem navegador real."""
 
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
-from selenium.common.exceptions import ElementClickInterceptedException
+from selenium.common.exceptions import (
+    ElementClickInterceptedException,
+    StaleElementReferenceException,
+)
+from selenium.webdriver.common.keys import Keys
 
 from core.test_case import EvidenceTestCase
 from pages.register_page import RegisterPage
@@ -26,6 +30,44 @@ class TestRegisterPage(EvidenceTestCase):
         with self.assertRaisesRegex(ValueError, "Campos com valor None"):
             self.page.preencher(nome="Teste", email=None)
         self.browser.find_element.assert_not_called()
+
+    def test_preenchimento_limpa_campo_e_dispara_blur_com_tab(self):
+        nome, email = Mock(), Mock()
+        nome.is_displayed.return_value = email.is_displayed.return_value = True
+        self.browser.find_element.side_effect = [nome, email]
+
+        retorno = self.page.preencher(nome="Pessoa", email="qa@example.com")
+
+        self.assertIs(retorno, self.page)
+        self.assertEqual(
+            self.browser.find_element.call_args_list,
+            [call(*self.page.CAMPOS["nome"]), call(*self.page.CAMPOS["email"])],
+        )
+        nome.assert_has_calls([call.clear(), call.send_keys("Pessoa"), call.send_keys(Keys.TAB)])
+        email.assert_has_calls(
+            [call.clear(), call.send_keys("qa@example.com"), call.send_keys(Keys.TAB)]
+        )
+
+    def test_refresh_espera_campo_substituido_e_vazio_sem_espera_aninhada(self):
+        botao, campo_antigo, campo_novo = Mock(), Mock(), Mock()
+        botao.is_displayed.return_value = botao.is_enabled.return_value = True
+        campo_antigo.is_displayed.return_value = campo_novo.is_displayed.return_value = True
+        campo_antigo.get_property.side_effect = StaleElementReferenceException()
+        campo_novo.get_property.side_effect = ["Pessoa", ""]
+        self.browser.find_element.side_effect = [botao, campo_antigo, campo_novo, campo_novo]
+        self.page = RegisterPage(self.browser, timeout=3)
+        self.page.wait.until = Mock(wraps=self.page.wait.until)
+
+        retorno = self.page.atualizar()
+
+        self.assertIs(retorno, self.page)
+        botao.click.assert_called_once()
+        self.assertEqual(
+            self.browser.find_element.call_args_list,
+            [call(*self.page.BOTAO_REFRESH), *[call(*self.page.CAMPOS["nome"])] * 3],
+        )
+        self.assertEqual(self.page.wait.until.call_count, 2)
+        campo_novo.get_property.assert_has_calls([call("value"), call("value")])
 
     def test_genero_desconhecido(self):
         with self.assertRaises(ValueError):

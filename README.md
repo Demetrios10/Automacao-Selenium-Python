@@ -89,7 +89,7 @@ As regras verificadas refletem o HTML e JavaScript consultados para o formulári
 | [core/browser.py](core/browser.py) | Criação e encerramento do navegador |
 | [core/evidencias.py](core/evidencias.py) | Pastas, erros e capturas de evidência |
 | [scripts/cadastro.py](scripts/cadastro.py) | Demonstração do fluxo |
-| [tests/test_register_page.py](tests/test_register_page.py) | Oito testes unitários |
+| [tests/test_register_page.py](tests/test_register_page.py) | Testes unitários com mocks |
 | [tests/test_register_e2e.py](tests/test_register_e2e.py) | 11 cenários reais |
 | [evidencias/README.md](evidencias/README.md) | Organização dos registros de execução |
 
@@ -99,7 +99,7 @@ As asserções ficam nos testes; o Page Object encapsula a página. O histórico
 
 O site utiliza recursos HTTP dentro de uma página HTTPS, sujeitos a bloqueio pelo navegador. Recursos dinâmicos, listas e backend externos também podem falhar. País, idiomas, habilidades, nascimento e upload ainda não fazem parte dos cenários automatizados.
 
-O GitHub Actions executa a suíte sem navegador em pushes e pull requests. Os 11 E2E ficam em um job manual opcional, habilitado por `run_e2e`; exigem Chrome funcional e acesso ao site.
+O GitHub Actions executa a suíte sem navegador em pushes e pull requests. Os 11 E2E rodam diariamente às 06:35 (Brasília) e também podem ser disparados manualmente com `run_e2e`; exigem Chrome funcional e acesso ao site.
 
 **Autor:** [Demétrios Alves da Silva](https://github.com/Demetrios10) · [LinkedIn](https://www.linkedin.com/in/demetriosalvess) · [Fundamentos de Python](https://github.com/Demetrios10/Fundamentos-Python)
 
