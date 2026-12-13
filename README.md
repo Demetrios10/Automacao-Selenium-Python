@@ -54,7 +54,7 @@ python -m unittest discover -s tests -v
 
 A execução padrão roda os unitários com mocks e ignora os E2E que exigem habilitação explícita. Os unitários não abrem o site nem comprovam o comportamento real do Chrome.
 
-### Cenários reais no PowerShell
+### Regressão em Chrome local no PowerShell
 
 ```powershell
 $env:RUN_E2E = "1"
@@ -62,9 +62,13 @@ python -m unittest discover -s tests -p test_register_e2e.py -v
 Remove-Item Env:RUN_E2E
 ```
 
-Opcional: defina `$env:HEADLESS = "1"` antes da execução e remova a variável depois. Cada cenário usa uma sessão própria do Chrome. Mantenha as evidências de falha; não substitua os resultados reais por simulações aprovadas.
+Opcional: defina `$env:HEADLESS = "1"` antes da execução e remova a variável depois. Cada cenário usa uma sessão própria do Chrome. Os 11 cenários verificam um [formulário versionado](tests/fixtures/Register.html) servido em uma porta local temporária. As validações são as do HTML e JavaScript executados no navegador, sem depender de rede externa. O teste local não comprova disponibilidade nem comportamento da demo pública.
 
-## Estado de validação
+### Diagnóstico da demo externa
+
+Defina `$env:REGISTER_E2E_TARGET = "external"` antes do mesmo comando e remova a variável ao terminar. Essa execução usa a demo HTTPS real, não contorna falhas de conexão ou certificados e não recorre ao formulário local em caso de erro. Capturas e erros são mantidos em evidências separadas no CI.
+
+## Estado histórico de validação
 
 | Camada | Situação verificada em 16/11/2026 |
 |---|---|
@@ -90,7 +94,7 @@ As regras verificadas refletem o HTML e JavaScript consultados para o formulári
 | [core/evidencias.py](core/evidencias.py) | Pastas, erros e capturas de evidência |
 | [scripts/cadastro.py](scripts/cadastro.py) | Demonstração do fluxo |
 | [tests/test_register_page.py](tests/test_register_page.py) | Testes unitários com mocks |
-| [tests/test_register_e2e.py](tests/test_register_e2e.py) | 11 cenários reais |
+| [tests/test_register_e2e.py](tests/test_register_e2e.py) | 11 cenários em Chrome, com destinos local e externo separados |
 | [evidencias/README.md](evidencias/README.md) | Organização dos registros de execução |
 
 As asserções ficam nos testes; o Page Object encapsula a página. O histórico do fluxo anterior de YouTube permanece nos commits, fora do código ativo.
@@ -99,7 +103,7 @@ As asserções ficam nos testes; o Page Object encapsula a página. O histórico
 
 O site utiliza recursos HTTP dentro de uma página HTTPS, sujeitos a bloqueio pelo navegador. Recursos dinâmicos, listas e backend externos também podem falhar. País, idiomas, habilidades, nascimento e upload ainda não fazem parte dos cenários automatizados.
 
-O GitHub Actions executa a suíte sem navegador em pushes e pull requests. Os 11 E2E rodam diariamente às 06:35 (Brasília) e também podem ser disparados manualmente com `run_e2e`; exigem Chrome funcional e acesso ao site.
+O workflow **Selenium e Python** executa os unitários e a regressão em Chrome local em pushes, pull requests e disparos manuais. O workflow separado **Selenium e Python — demo externa** mantém os 11 cenários externos diariamente às 06:35 (Brasília) e aceita disparo manual próprio. Ele sinaliza falhas reais sem bloquear a regressão local em PRs.
 
 **Autor:** [Demétrios Alves da Silva](https://github.com/Demetrios10) · [LinkedIn](https://www.linkedin.com/in/demetriosalvess) · [Fundamentos de Python](https://github.com/Demetrios10/Fundamentos-Python)
 

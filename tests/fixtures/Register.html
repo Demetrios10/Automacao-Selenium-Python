@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Registration test fixture</title>
+  <style>
+    form { display: grid; max-width: 35rem; gap: .6rem; }
+    fieldset { margin: 0; }
+  </style>
+</head>
+<body>
+  <h1>Register</h1>
+  <form id="register" autocomplete="off">
+    <label>First name <input placeholder="First Name" required></label>
+    <label>Last name <input placeholder="Last Name" required></label>
+    <label>Address <textarea></textarea></label>
+    <label>Email <input type="email" required></label>
+    <label>Phone <input type="tel" pattern="[0-9]{10}" required></label>
+    <fieldset>
+      <legend>Gender</legend>
+      <label><input type="radio" name="radiooptions" value="Male"> Male</label>
+      <label><input type="radio" name="radiooptions" value="FeMale"> Female</label>
+    </fieldset>
+    <fieldset>
+      <legend>Hobbies</legend>
+      <label><input type="checkbox" id="checkbox1"> Cricket</label>
+      <label><input type="checkbox" id="checkbox2"> Movies</label>
+      <label><input type="checkbox" id="checkbox3"> Hockey</label>
+    </fieldset>
+    <label>Password <input type="password" id="firstpassword"></label>
+    <label>Confirm password <input type="password" id="secondpassword"></label>
+    <button type="reset" id="Button1">Refresh</button>
+  </form>
+  <script>
+    const password = document.querySelector("#firstpassword");
+    const confirmation = document.querySelector("#secondpassword");
+    confirmation.addEventListener("blur", () => {
+      confirmation.setCustomValidity(
+        confirmation.value === password.value ? "" : "Passwords must match."
+      );
+    });
+    document.querySelector("#register").addEventListener("reset", () => {
+      confirmation.setCustomValidity("");
+    });
+  </script>
+</body>
+</html>
