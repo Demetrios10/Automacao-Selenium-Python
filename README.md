@@ -77,7 +77,7 @@ Defina `$env:REGISTER_E2E_TARGET = "external"` antes do mesmo comando e remova a
 | Tentativa real | Os 11 cenários apresentaram erro ao iniciar o Chrome; a página não foi aberta |
 | Cadastro no servidor | Fora do escopo; nenhum envio é realizado |
 
-Veja a [revisão atual](evidencias/REVISAO-2026-11-16.md) e o [relatório histórico](docs/RELATORIO-TESTES.md). Os erros de inicialização não são aprovação E2E.
+Veja a [revisão atual](evidencias/REVISAO-2026-11-16.md) e o [relatório histórico](evidencias/RELATORIO-TESTES.md). Os erros de inicialização não são aprovação E2E.
 
 ## Cenários definidos
 
