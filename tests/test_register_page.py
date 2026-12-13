@@ -17,6 +17,19 @@ class TestRegisterPage(EvidenceTestCase):
         self.browser = Mock()
         self.page = RegisterPage(self.browser, timeout=0.01)
 
+    def test_abertura_mantem_url_padrao_e_aceita_servidor_local(self):
+        nome = self.browser.find_element.return_value
+        nome.is_displayed.return_value = True
+        url_local = "http://127.0.0.1:9000/Register.html"
+
+        self.assertIs(self.page.abrir(), self.page)
+        self.assertIs(self.page.abrir(url_local), self.page)
+
+        self.assertEqual(
+            self.browser.get.call_args_list,
+            [call(RegisterPage.URL), call(url_local)],
+        )
+
     def test_campo_desconhecido(self):
         with self.assertRaises(ValueError):
             self.page.campo("inexistente")

@@ -29,8 +29,8 @@ class RegisterPage:
         self.browser = browser
         self.wait = WebDriverWait(browser, timeout)
 
-    def abrir(self):
-        self.browser.get(self.URL)
+    def abrir(self, url=None):
+        self.browser.get(self.URL if url is None else url)
         self.campo("nome")
         return self
 
