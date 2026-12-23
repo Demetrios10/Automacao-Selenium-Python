@@ -13,8 +13,8 @@ def criar_pasta(nome):
     return pasta
 
 
-def registrar_erro(pasta):
-    (pasta / "erro.txt").write_text(traceback.format_exc(), encoding="utf-8")
+def registrar_erro(pasta, *, arquivo="erro.txt"):
+    (pasta / arquivo).write_text(traceback.format_exc(), encoding="utf-8")
 
 
 def capturar(browser, pasta):
@@ -26,4 +26,4 @@ def capturar(browser, pasta):
             f"URL: {browser.current_url}\nTítulo: {browser.title}\n", encoding="utf-8"
         )
     except Exception:
-        registrar_erro(pasta)
+        registrar_erro(pasta, arquivo="erro-captura.txt")
