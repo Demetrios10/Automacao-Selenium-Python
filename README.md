@@ -66,7 +66,7 @@ Opcional: defina `$env:HEADLESS = "1"` antes da execução e remova a variável 
 
 ### Diagnóstico da demo externa
 
-Defina `$env:REGISTER_E2E_TARGET = "external"` antes do mesmo comando e remova a variável ao terminar. Essa execução usa a demo HTTPS real, não contorna falhas de conexão ou certificados e não recorre ao formulário local em caso de erro. Capturas e erros são mantidos em evidências separadas no CI.
+Defina `$env:REGISTER_E2E_TARGET = "external"` antes do mesmo comando e remova a variável ao terminar. Essa execução usa a demo HTTPS real, não contorna falhas de conexão ou certificados e não recorre ao formulário local em caso de erro. Capturas e erros são mantidos em evidências separadas no CI. A sessão usa a estratégia de carregamento `eager` para não depender do término de recursos não essenciais, e o Page Object ainda aguarda a visibilidade do formulário. Se o formulário não carregar ou uma regra falhar, o diagnóstico continua falhando.
 
 ## Estado histórico de validação
 
