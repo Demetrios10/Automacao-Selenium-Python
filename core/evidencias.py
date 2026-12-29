@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
-def criar_pasta(nome):
+def criar_pasta(nome: str) -> Path:
     raiz = Path(__file__).resolve().parents[1] / "evidencias" / "execucoes"
     instante = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     pasta = raiz / f"{instante}_{nome}"
@@ -13,7 +13,7 @@ def criar_pasta(nome):
     return pasta
 
 
-def registrar_erro(pasta, *, arquivo="erro.txt"):
+def registrar_erro(pasta: Path, *, arquivo: str = "erro.txt") -> None:
     (pasta / arquivo).write_text(traceback.format_exc(), encoding="utf-8")
 
 
