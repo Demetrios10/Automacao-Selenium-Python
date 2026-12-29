@@ -7,6 +7,22 @@ from datetime import datetime, timezone
 from core.evidencias import criar_pasta
 
 
+def _resultado_do_teste(result: unittest.TestResult, test: unittest.TestCase) -> str:
+    """Determina o resultado, incluindo falhas de subtestes."""
+    def pertence(entry):
+        caso = entry[0]
+        return caso is test or getattr(caso, "test_case", None) is test
+
+    for entries, status in (
+        (result.errors, "error"),
+        (result.failures, "failed"),
+        (result.skipped, "skipped"),
+    ):
+        if any(pertence(entry) for entry in entries):
+            return status
+    return "passed"
+
+
 class EvidenceTestCase(unittest.TestCase):
     def run(self, result=None):
         self.pasta_evidencias = criar_pasta(self.id())
@@ -16,17 +32,7 @@ class EvidenceTestCase(unittest.TestCase):
             return super().run(result)
         finally:
 
-            def pertence(test):
-                return test is self or getattr(test, "test_case", None) is self
-
-            errors = [entry for entry in result.errors if pertence(entry[0])]
-            failures = [entry for entry in result.failures if pertence(entry[0])]
-            skipped = [entry for entry in result.skipped if pertence(entry[0])]
-            status = (
-                "error"
-                if errors
-                else "failed" if failures else "skipped" if skipped else "passed"
-            )
+            status = _resultado_do_teste(result, self)
             data = {
                 "cenario": self.id(),
                 "resultado": status,
